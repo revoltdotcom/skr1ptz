@@ -64,6 +64,7 @@ alias kd="kubectl config use-context dev"
 alias kp="kubectl config use-context prod"
 alias mkd=mkdir
 alias opera="/Applications/Opera.app/Contents/MacOS/Opera"
+alias p=python
 alias rgr='grep -r'  # rg is reserved for ripgrep
 alias rmt="find . -name .terraform -type d -prune -exec rm -rf {} +"
 alias rwhois="whois -h whois.ripe.net"
