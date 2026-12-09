@@ -8,7 +8,6 @@ Personal zsh configuration and small utility scripts for macOS (Apple Silicon an
 |---|---|
 | [`zshrc.zsh`](zshrc.zsh) | The `~/.zshrc`, built on Oh My Zsh |
 | [`ghostty/config`](ghostty/config) | [Ghostty](https://ghostty.org) terminal config, mirroring Terminal.app's "Pro" profile |
-| [`bin/`](bin/) | Standalone tools, documented in [`bin/README.md`](bin/README.md) |
 
 ## Install
 
@@ -106,11 +105,9 @@ The guard checks the checked-out branch, not the refspec: `gp origin main` run f
 
 Machine-specific settings, and anything that shouldn't be committed, go in `~/.zshconfig/*.zsh`. These files load after everything above, so they can add to `PATH` or redefine aliases. `zc` reloads them.
 
-## Tools (`bin/`)
+## Tools
 
-Documented in [`bin/README.md`](bin/README.md). `bin/` isn't on `PATH` by default. Run the tools by path, or add `path+=(~/git/skr1ptz/bin)` to a `~/.zshconfig` file.
-
-- **`substack-mirror`**: mirrors a Substack publication's posts to Markdown files (Python and pandoc).
+`substack-mirror` and the other blog and journal tools that were in `bin/` moved, with their history, to their own repo, `revoltdotcom/blogtools`.
 
 ## Maintainer
 
