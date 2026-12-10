@@ -55,11 +55,6 @@ alias cg="cd ~/git"
 alias claudia="claude"
 (( $+commands[colordiff] )) && alias diff="colordiff"
 alias h="history | grep "
-alias k="kubectl"
-alias kgp="kubectl get pod"
-alias kdp="kubectl describe pod"
-alias kgd="kubectl get deployment"
-alias klo="kubectl logs"
 alias kd="kubectl config use-context dev"
 alias kp="kubectl config use-context prod"
 alias mkd=mkdir
@@ -125,8 +120,52 @@ function gres() {
     git checkout "$(git_main_branch)" && git pull
 }
 
+# With kless installed (~/git/kless), k pipes kubectl through it when stdout is a terminal and
+# the verb only reads. Other verbs (exec, edit, apply, port-forward, ...) and piped output run
+# kubectl directly. logs -f and get -w stream through `kless -f`. Returns kubectl's exit status.
+# Without kless, k and the short aliases are plain kubectl.
+if (( $+commands[kless] )); then
+function k() {
+    if [[ ! -t 1 ]] || ! (( $+commands[kless] )); then
+        kubectl "$@"
+        return
+    fi
+    local verb="" arg skip=0
+    local -a pager=(kless)
+    for arg in "$@"; do
+        if (( skip )); then skip=0; continue; fi
+        case $arg in
+            -n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server) skip=1 ;;
+            -*) ;;
+            *) verb=$arg; break ;;
+        esac
+    done
+    case $verb in
+        get|describe|logs|top|events|explain|api-resources) ;;
+        *) kubectl "$@"; return ;;
+    esac
+    for arg in "$@"; do
+        case $verb:$arg in
+            logs:-f|logs:--follow|logs:--follow=true|get:-w|get:--watch|get:--watch-only|events:-w|events:--watch) pager=(kless -f) ;;
+        esac
+    done
+    kubectl "$@" | $pager
+    return ${pipestatus[1]}
+}
+alias kgp="k get pod"
+alias kdp="k describe pod"
+alias kgd="k get deployment"
+alias klo="k logs"
+else
+alias k="kubectl"
+alias kgp="kubectl get pod"
+alias kdp="kubectl describe pod"
+alias kgd="kubectl get deployment"
+alias klo="kubectl logs"
+fi
+
 function klp() {
-    kubectl logs "$@" -p
+    k logs "$@" -p
 }
 
 # Delete local branches whose upstream is gone. -f force-deletes unmerged ones.
@@ -202,6 +241,8 @@ for _f in $HOME/.zshconfig/*.zsh(N); do
     source "$_f"
 done
 unset _f
+# k is a function now, so it needs kubectl's completion assigned explicitly.
+(( $+functions[compdef] )) && (( ${+_comps[kubectl]} )) && compdef k=kubectl
 [[ $- == *i* ]] && clear
 
 export UV_NATIVE_TLS=1 # ADDED BY IRU
